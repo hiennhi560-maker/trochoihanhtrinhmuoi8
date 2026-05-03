@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HÀNH TRÌNH CHINH PHỤC MUỐI - Game Giáo Dục</title>
+    <style>
+        :root {
+            --primary-color: #10b981;
+            --primary-dark: #059669;
+            --secondary-color: #34d399;
+            --bg-color: #f0fdf4;
+            --text-color: #064e3b;
+            --white: #ffffff;
+            --error: #ef4444;
+            --success: #22c55e;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px; /* Giảm padding trên mobile */
+            touch-action: manipulation;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--white);
+            padding: 20px; /* Giảm padding trên mobile */
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        h1 { color: var(--primary-dark); margin-bottom: 15px; text-align: center; font-size: 1.4rem; text-transform: uppercase; line-height: 1.2; }
+        h2 { font-size: 1.1rem; margin-bottom: 15px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--primary-dark); }
+        p { margin-bottom: 15px; line-height: 1.5; text-align: center; font-size: 0.95rem; }
+
+        sub {
+            font-size: 0.75em;
+            vertical-align: sub;
+            bottom: -0.2em;
+            position: relative;
+            font-weight: bold;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 20px; /* Tăng diện tích chạm */
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+            width: 100%;
+            transition: all 0.2s;
+            margin-top: 10px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 0 var(--primary-dark);
+        }
+        .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--primary-dark); }
+        .btn:disabled { background: #9ca3af; cursor: not-allowed; opacity: 0.7; box-shadow: none; }
+        .btn-outline { background: transparent; color: var(--primary-color); border: 2px solid var(--primary-color); box-shadow: none; }
+        .btn-danger { background: var(--error); font-size: 12px; padding: 10px; margin-top: 20px; box-shadow: 0 3px 0 #991b1b; }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus { border-color: var(--primary-color); }
+
+        /* Trạm 1: Grid options */
+        .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        .option-item { 
+            padding: 18px 10px; 
+            border: 2px solid #e5e7eb; 
+            border-radius: 15px; 
+            text-align: center; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            font-weight: 600; 
+            font-size: 1.1rem;
+            background: #fdfdfd;
+        }
+        .option-item.selected { background: var(--bg-color); border-color: var(--primary-color); color: var(--primary-dark); transform: scale(1.02); }
+
+        .s1-pass-area { margin-top: 10px; padding: 15px; background: #f9fafb; border-radius: 15px; border: 2px dashed var(--primary-color); }
+        .s1-pass-flex { display: flex; gap: 10px; align-items: center; }
+        .s1-pass-flex input { margin-bottom: 0; flex: 1; text-align: center; }
+        .s1-pass-flex .btn { margin-top: 0; width: auto; padding: 14px 25px; }
+
+        /* Trạm 2: Matching */
+        .matching-container { display: flex; justify-content: space-between; gap: 10px; }
+        .column { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .match-card { 
+            padding: 12px 6px; 
+            background: #fff; 
+            border: 2px solid #e5e7eb; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-size: 0.9rem; 
+            text-align: center; 
+            min-height: 60px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            transition: all 0.2s; 
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        .match-card.active { border-color: var(--primary-color); background: var(--bg-color); box-shadow: 0 0 10px rgba(16, 185, 129, 0.2); }
+        .match-card.paired-correct { background: #dcfce7; border-color: var(--success); color: var(--primary-dark); pointer-events: none; }
+        .match-card.paired-incorrect { background: #fee2e2; border-color: var(--error); color: #991b1b; pointer-events: none; }
+
+        /* Trạm 3: Reactions */
+        .reaction-item { background: #f9fafb; padding: 12px; border-radius: 12px; margin-bottom: 10px; font-size: 0.95rem; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; justify-content: center; border: 1px solid #eee; }
+        select { padding: 8px; border-radius: 8px; border: 2px solid var(--primary-color); background: white; font-weight: 700; color: var(--primary-dark); font-size: 1rem; }
+
+        /* Bảng xếp hạng: Scrollable table */
+        .table-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; min-width: 450px; }
+        th, td { padding: 12px 8px; text-align: center; border-bottom: 1px solid #e5e7eb; font-size: 0.85rem; }
+        th { color: var(--primary-dark); background: #f9fafb; font-weight: 800; text-transform: uppercase; font-size: 0.75rem; }
+        .col-name { text-align: left; padding-left: 15px; }
+        .col-score { font-weight: 800; color: var(--primary-dark); }
+
+        .feedback { text-align: center; margin-top: 15px; font-weight: 700; min-height: 24px; padding: 5px; border-radius: 8px; }
+        .correct { color: var(--success); background: #f0fdf4; }
+        .incorrect { color: var(--error); background: #fef2f2; }
+
+        .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 15px 0; }
+        .result-card { background: #f9fafb; padding: 12px 5px; border-radius: 12px; border: 1px solid #e5e7eb; text-align: center; }
+        .result-card .label { font-size: 0.7rem; color: #6b7280; text-transform: uppercase; margin-bottom: 4px; }
+        .result-card .val { font-size: 1.1rem; font-weight: 800; color: var(--primary-dark); }
+
+        .icon-svg { width: 22px; height: 22px; color: var(--primary-color); flex-shrink: 0; }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 480px) {
+            h1 { font-size: 1.2rem; }
+            .options-grid { grid-template-columns: 1fr; } /* Thẻ muối xếp 1 cột trên điện thoại nhỏ */
+            .match-card { font-size: 0.8rem; padding: 10px 4px; }
+            .reaction-item { font-size: 0.85rem; }
+            .game-container { padding: 15px; }
+            .btn { padding: 12px 15px; font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Màn hình bắt đầu -->
+        <div id="screen-start" class="screen active">
+            <h1>HÀNH TRÌNH CHINH PHỤC MUỐI</h1>
+            <p>Chào mừng nhà hóa học trẻ! Bạn đã sẵn sàng khám phá thế giới muối qua 3 trạm thử thách chưa?</p>
+            <input type="text" id="player-name" placeholder="Nhập tên của bạn..." maxlength="20">
+            <div id="name-error" style="color:var(--error); font-size:12px; margin-bottom:10px; text-align:center; font-weight:bold;"></div>
+            <button class="btn" id="btn-start" onclick="startGame()" disabled>ĐANG KẾT NỐI...</button>
+            <button class="btn btn-outline" onclick="showLeaderboard('screen-start')">Bảng xếp hạng online</button>
+        </div>
+
+        <!-- Trạm 1 -->
+        <div id="screen-station1" class="screen">
+            <h2>
+                <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                Trạm 1: Công thức muối
+            </h2>
+            <p>Hãy chọn các thẻ mà bạn cho là <b>Muối</b>:</p>
+            <div class="options-grid" id="s1-options"></div>
+            <div class="s1-pass-area">
+                <p style="font-size: 13px; margin-bottom: 8px; text-align: left; font-weight: bold;">Gợi ý: Bạn chọn bao nhiêu thẻ muối?</p>
+                <div class="s1-pass-flex">
+                    <input type="number" id="s1-pass-input" placeholder="Số..." pattern="\d*">
+                    <button class="btn" onclick="submitStation1()">KIỂM TRA</button>
+                </div>
+            </div>
+            <div class="feedback" id="s1-feedback"></div>
+        </div>
+
+        <!-- Trạm 2 -->
+        <div id="screen-station2" class="screen">
+            <h2>
+                <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                Trạm 2: Gọi tên Muối
+            </h2>
+            <p>Ghép cặp Công thức & Tên gọi.</p>
+            <div class="matching-container">
+                <div class="column" id="s2-formulas"></div>
+                <div class="column" id="s2-names"></div>
+            </div>
+            <div class="feedback" id="s2-feedback"></div>
+            <button class="btn" onclick="submitStation2()" id="btn-s2-next" style="display:none;">Trạm tiếp theo</button>
+        </div>
+
+        <!-- Trạm 3 -->
+        <div id="screen-station3" class="screen">
+            <h2>
+                <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                </svg>
+                Trạm 3: Phản ứng hóa học
+            </h2>
+            <p>Chọn chất để hoàn thành phản ứng:</p>
+            <div id="s3-reactions"></div>
+            <div class="feedback" id="s3-feedback"></div>
+            <button class="btn" onclick="submitStation3()" id="btn-finish">HOÀN TẤT HÀNH TRÌNH</button>
+        </div>
+
+        <!-- Kết thúc -->
+        <div id="screen-result" class="screen">
+            <h1 style="text-transform: none;">CHÚC MỪNG HOÀN THÀNH!</h1>
+            <div id="final-stats" style="text-align: center; margin-bottom: 20px;"></div>
+            <div id="submit-status" style="text-align: center; font-size: 13px; color: var(--primary-dark); font-weight: bold; margin-bottom: 10px;">Đang gửi kết quả...</div>
+            <button class="btn" onclick="restartGame()">Chơi lại</button>
+            <button class="btn btn-outline" onclick="showLeaderboard('screen-result')">Xem bảng xếp hạng</button>
+        </div>
+
+        <!-- Bảng xếp hạng -->
+        <div id="screen-leaderboard" class="screen">
+            <h1>BẢNG XẾP HẠNG ONLINE</h1>
+            <div class="table-wrapper">
+                <table id="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th class="col-name">Tên</th>
+                            <th>T1</th><th>T2</th><th>T3</th>
+                            <th>Tổng</th>
+                            <th>TG</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="6">Đang tải dữ liệu...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn" id="lb-back-btn">QUAY LẠI</button>
+            <button class="btn btn-danger" onclick="clearLeaderboardData()">Xóa lịch sử (Admin)</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Setup
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'salt-conquest-online';
+
+        // --- AUTHENTICATION ---
+        let user = null;
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.error("Auth Error:", err);
+            }
+        };
+
+        onAuthStateChanged(auth, (u) => {
+            user = u;
+            const startBtn = document.getElementById('btn-start');
+            if (u) {
+                startBtn.disabled = false;
+                startBtn.textContent = "BẮT ĐẦU HÀNH TRÌNH";
+            }
+        });
+
+        initAuth();
+
+        // --- FORMATTERS ---
+        const formatFormula = (text) => text.replace(/([A-Za-z)])(\d+)/g, '$1<sub>$2</sub>');
+        
+        const formatFormulaUnicode = (text) => {
+            const subs = {'0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉'};
+            return text.replace(/\d/g, (m) => subs[m] || m);
+        };
+
+        // --- DATA ---
+        const station1Data = [
+            { id: 'NaCl', isSalt: true }, { id: 'KOH', isSalt: false }, { id: 'HCl', isSalt: false },
+            { id: 'CaCO3', isSalt: true }, { id: 'NaHCO3', isSalt: true }, { id: 'CuSO4', isSalt: true },
+            { id: 'KNO3', isSalt: true }
+        ];
+
+        const station2Data = [
+            { formula: 'NaCl', name: 'Sodium chloride' },
+            { formula: 'CaCO3', name: 'Calcium carbonate' },
+            { formula: 'CuSO4', name: 'Copper sulfate' },
+            { formula: 'KNO3', name: 'Potassium nitrate' },
+            { formula: 'NaHCO3', name: 'Sodium hydrogen carbonate' }
+        ];
+
+        const station3Data = [
+            { text: "(1) ___ + AgNO3 → AgCl + NaNO3", answer: "NaCl" },
+            { text: "(2) HCl + NaHCO3 → NaCl + ___ + H2O", answer: "CO2" },
+            { text: "(3) Na2SO4 + ___ → BaSO4 + 2NaCl", answer: "BaCl2" },
+            { text: "(4) MgSO4 + ___ → Na2SO4 + Mg(OH)2", answer: "NaOH" },
+            { text: "(5) ___ + CuSO4 → FeSO4 + Cu", answer: "Fe" }
+        ];
+
+        const s3Options = ["NaCl", "CO2", "BaCl2", "NaOH", "Fe"];
+
+        // --- GAME STATE ---
+        let gameState = {
+            playerName: '',
+            score: 0, s1Score: 0, s2Score: 0, s3Score: 0,
+            startTime: null, endTime: null,
+            s2PairsFound: 0, s2CorrectPairs: 0
+        };
+
+        // --- NAVIGATION ---
+        window.showScreen = (screenId) => {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            const prog = document.getElementById('progressContainer');
+            const bar = document.getElementById('progressBar');
+            if (screenId.includes('station')) {
+                prog.style.display = 'block';
+                const stationNum = parseInt(screenId.replace('screen-station', ''));
+                bar.style.width = ((stationNum - 1) / 3 * 100) + '%';
+            } else if (screenId === 'screen-result') {
+                bar.style.width = '100%';
+            } else {
+                prog.style.display = 'none';
+            }
+        };
+
+        window.startGame = () => {
+            const name = document.getElementById('player-name').value.trim();
+            if (!name) {
+                document.getElementById('name-error').textContent = "Hãy nhập tên để lưu bảng xếp hạng!";
+                return;
+            }
+            gameState = { playerName: name, score: 0, s1Score: 0, s2Score: 0, s3Score: 0, startTime: new Date(), endTime: null, s2PairsFound: 0, s2CorrectPairs: 0 };
+            initStation1();
+            showScreen('screen-station1');
+        };
+
+        window.restartGame = () => showScreen('screen-start');
+
+        // Station 1
+        function initStation1() {
+            const container = document.getElementById('s1-options');
+            container.innerHTML = '';
+            station1Data.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+                div.innerHTML = formatFormula(item.id);
+                div.onclick = () => div.classList.toggle('selected');
+                container.appendChild(div);
+            });
+            document.getElementById('s1-feedback').innerHTML = '';
+            document.getElementById('s1-pass-input').value = '';
+        }
+
+        window.submitStation1 = () => {
+            const pass = document.getElementById('s1-pass-input').value;
+            if (!pass) return;
+            const options = document.querySelectorAll('#s1-options .option-item');
+            let correct = 0, wrong = 0;
+            const total = station1Data.filter(d => d.isSalt).length;
+
+            options.forEach((opt, i) => {
+                const isS = station1Data[i].isSalt;
+                const sel = opt.classList.contains('selected');
+                if (sel && isS) correct++;
+                if (sel && !isS) wrong++;
+                opt.style.borderColor = isS ? 'var(--success)' : (sel ? 'var(--error)' : '#e5e7eb');
+            });
+
+            let s1 = (correct * 2) - (wrong * 2);
+            if (parseInt(pass) !== total) s1 -= 2;
+            gameState.s1Score = Math.max(0, s1);
+            gameState.score += gameState.s1Score;
+
+            document.getElementById('s1-feedback').innerHTML = `<span class="correct">Trạm 1: +${gameState.s1Score}đ. Đang chuyển trạm...</span>`;
+            setTimeout(() => { initStation2(); showScreen('screen-station2'); }, 2000);
+        };
+
+        // Station 2
+        function initStation2() {
+            const fCol = document.getElementById('s2-formulas');
+            const nCol = document.getElementById('s2-names');
+            fCol.innerHTML = ''; nCol.innerHTML = '';
+            
+            [...station2Data].sort(() => Math.random() - 0.5).forEach(d => {
+                const div = document.createElement('div');
+                div.className = 'match-card'; div.innerHTML = formatFormula(d.formula); div.dataset.val = d.formula;
+                div.onclick = () => selectS2(div, 'f');
+                fCol.appendChild(div);
+            });
+            
+            [...station2Data].sort(() => Math.random() - 0.5).forEach(d => {
+                const div = document.createElement('div');
+                div.className = 'match-card'; div.textContent = d.name; div.dataset.val = d.name;
+                div.onclick = () => selectS2(div, 'n');
+                nCol.appendChild(div);
+            });
+        }
+
+        let selF = null, selN = null;
+        function selectS2(el, type) {
+            if (el.classList.contains('paired')) return;
+            if (type === 'f') { document.querySelectorAll('#s2-formulas .match-card').forEach(c => c.classList.remove('active')); selF = el; }
+            else { document.querySelectorAll('#s2-names .match-card').forEach(c => c.classList.remove('active')); selN = el; }
+            el.classList.add('active');
+            if (selF && selN) {
+                const match = station2Data.find(d => d.formula === selF.dataset.val && d.name === selN.dataset.val);
+                selF.classList.add('paired', match ? 'paired-correct' : 'paired-incorrect');
+                selN.classList.add('paired', match ? 'paired-correct' : 'paired-incorrect');
+                if (match) { gameState.s2Score += 2; gameState.score += 2; gameState.s2CorrectPairs++; }
+                gameState.s2PairsFound++;
+                if (gameState.s2PairsFound === 5) {
+                    document.getElementById('s2-feedback').innerHTML = `<span class="correct">Hoàn thành! Bạn đúng ${gameState.s2CorrectPairs}/5 cặp.</span>`;
+                    document.getElementById('btn-s2-next').style.display = 'block';
+                }
+                selF = null; selN = null;
+            }
+        }
+
+        window.submitStation2 = () => { initStation3(); showScreen('screen-station3'); };
+
+        // Station 3
+        function initStation3() {
+            const container = document.getElementById('s3-reactions');
+            container.innerHTML = '';
+            station3Data.forEach((item, i) => {
+                const div = document.createElement('div');
+                div.className = 'reaction-item';
+                const parts = item.text.split('___');
+                div.innerHTML = `
+                    <span>${formatFormula(parts[0])}</span>
+                    <select id="s3-sel-${i}">
+                        <option value="">--?</option>
+                        ${s3Options.map(o => `<option value="${o}">${formatFormulaUnicode(o)}</option>`).join('')}
+                    </select>
+                    <span>${formatFormula(parts[1])}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        window.submitStation3 = async () => {
+            let correct = 0;
+            station3Data.forEach((item, i) => {
+                if (document.getElementById(`s3-sel-${i}`).value === item.answer) correct++;
+            });
+            gameState.s3Score = correct * 2;
+            gameState.score += gameState.s3Score;
+            gameState.endTime = new Date();
+            finishGame();
+        };
+
+        // --- FIRESTORE ---
+        async function finishGame() {
+            const timeDiff = Math.floor((gameState.endTime - gameState.startTime) / 1000);
+            const timeStr = `${Math.floor(timeDiff / 60)}p ${timeDiff % 60}s`;
+            
+            document.getElementById('final-stats').innerHTML = `
+                <p style="font-size: 1.1rem; color: var(--primary-dark);">Chúc mừng <b>${gameState.playerName}</b>!</p>
+                <div style="font-size: 2.2rem; font-weight: 900; color: var(--primary-dark); margin: 5px 0;">${gameState.score}/30</div>
+                <div class="result-grid">
+                    <div class="result-card"><div class="label">Trạm 1</div><div class="val">${gameState.s1Score}</div></div>
+                    <div class="result-card"><div class="label">Trạm 2</div><div class="val">${gameState.s2Score}</div></div>
+                    <div class="result-card"><div class="label">Trạm 3</div><div class="val">${gameState.s3Score}</div></div>
+                </div>
+                <p>Tổng thời gian: <b>${timeStr}</b></p>
+            `;
+            showScreen('screen-result');
+
+            if (!user) return;
+            try {
+                const lbRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+                await addDoc(lbRef, {
+                    name: gameState.playerName,
+                    score: gameState.score,
+                    s1: gameState.s1Score,
+                    s2: gameState.s2Score,
+                    s3: gameState.s3Score,
+                    timeStr: timeStr,
+                    timeInSeconds: timeDiff,
+                    timestamp: Date.now()
+                });
+                document.getElementById('submit-status').textContent = "Kết quả đã được ghi nhận!";
+                document.getElementById('submit-status').style.color = "var(--success)";
+            } catch (e) {
+                document.getElementById('submit-status').textContent = "Lỗi kết nối. Hãy chụp màn hình kết quả!";
+                document.getElementById('submit-status').style.color = "var(--error)";
+            }
+        }
+
+        window.showLeaderboard = (from) => {
+            document.getElementById('lb-back-btn').onclick = () => showScreen(from);
+            const lbRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+            
+            onSnapshot(lbRef, (snap) => {
+                const data = snap.docs.map(doc => doc.data());
+                data.sort((a, b) => b.score - a.score || a.timeInSeconds - b.timeInSeconds);
+                
+                const tbody = document.querySelector('#leaderboard-table tbody');
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6">Chưa có dữ liệu</td></tr>';
+                } else {
+                    tbody.innerHTML = data.map((e, idx) => `
+                        <tr>
+                            <td class="col-name">${idx + 1}. ${e.name}</td>
+                            <td>${e.s1||0}</td><td>${e.s2||0}</td><td>${e.s3||0}</td>
+                            <td class="col-score">${e.score}</td>
+                            <td>${e.timeStr}</td>
+                        </tr>
+                    `).join('');
+                }
+            }, (err) => console.error("Leaderboard error:", err));
+            
+            showScreen('screen-leaderboard');
+        };
+
+        window.clearLeaderboardData = async () => {
+            if (!confirm("Xóa sạch bảng xếp hạng?")) return;
+            try {
+                const lbRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+                const snap = await getDocs(lbRef);
+                const ps = snap.docs.map(d => deleteDoc(d.ref));
+                await Promise.all(ps);
+            } catch (e) { alert("Lỗi khi xóa."); }
+        };
+    </script>
+</body>
+</html>
